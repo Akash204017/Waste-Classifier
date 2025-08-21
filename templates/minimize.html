@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waste Minimization Tips | Eco Waste Classifier</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --background-light: rgba(255, 255, 255, 0.85);
+            --text-light: #333;
+            --card-bg-light: rgba(255, 255, 255, 0.93);
+            --card-gradient-light: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.7) 100%);
+            
+            --background-dark: rgba(33, 37, 41, 0.95);
+            --text-dark: #f8f9fa;
+            --card-bg-dark: rgba(52, 58, 64, 0.93);
+            --card-gradient-dark: linear-gradient(135deg, rgba(52,58,64,0.95) 0%, rgba(52,58,64,0.7) 100%);
+        }
+
+        body {
+            background-color: #f8f9fa;
+            background-image: url('https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--background-light);
+            z-index: -1;
+            transition: background-color 0.3s ease;
+        }
+
+        body.dark-mode {
+            color: var(--text-dark);
+        }
+        
+        body.dark-mode::before {
+            background-color: var(--background-dark);
+        }
+        
+        .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .mode-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+        
+        .mode-toggle:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        body.dark-mode .mode-toggle {
+            background-color: rgba(52, 58, 64, 0.9);
+            color: #f8f9fa;
+        }
+
+        .main-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #2E7D32;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .main-title::after {
+            content: "";
+            display: block;
+            width: 80%;
+            height: 4px;
+            background: linear-gradient(90deg, #4CAF50, rgba(76, 175, 80, 0.2));
+            margin: 8px auto 0;
+            border-radius: 2px;
+        }
+        
+        .page-header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            border-radius: 15px;
+            overflow: hidden;
+            border: none;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            background-color: var(--card-bg-light);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            transition: background-color 0.3s ease;
+            margin-bottom: 30px;
+        }
+        
+        .card-body {
+            padding: 1.75rem;
+            background: var(--card-gradient-light);
+            transition: background 0.3s ease;
+        }
+        
+        .card-title {
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 15px;
+            font-weight: 600;
+            color: #2E7D32;
+        }
+
+        .tip-card {
+            background-color: rgba(237, 247, 237, 0.85);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-left: 4px solid #4CAF50;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .tip-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .tip-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .tip-icon {
+            font-size: 2rem;
+            color: #4CAF50;
+            margin-right: 15px;
+            background-color: rgba(255, 255, 255, 0.8);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .tip-category {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #2E7D32;
+        }
+        
+        .kitchen-tip {
+            border-left-color: #FF9800;
+        }
+        
+        .kitchen-tip .tip-icon {
+            color: #FF9800;
+        }
+        
+        .kitchen-tip .tip-category {
+            background-color: rgba(255, 152, 0, 0.2);
+            color: #E65100;
+        }
+        
+        .bathroom-tip {
+            border-left-color: #03A9F4;
+        }
+        
+        .bathroom-tip .tip-icon {
+            color: #03A9F4;
+        }
+        
+        .bathroom-tip .tip-category {
+            background-color: rgba(3, 169, 244, 0.2);
+            color: #0277BD;
+        }
+        
+        .office-tip {
+            border-left-color: #9C27B0;
+        }
+        
+        .office-tip .tip-icon {
+            color: #9C27B0;
+        }
+        
+        .office-tip .tip-category {
+            background-color: rgba(156, 39, 176, 0.2);
+            color: #7B1FA2;
+        }
+        
+        .garden-tip {
+            border-left-color: #8BC34A;
+        }
+        
+        .garden-tip .tip-icon {
+            color: #8BC34A;
+        }
+        
+        .garden-tip .tip-category {
+            background-color: rgba(139, 195, 74, 0.2);
+            color: #558B2F;
+        }
+        
+        .clothing-tip {
+            border-left-color: #3F51B5;
+        }
+        
+        .clothing-tip .tip-icon {
+            color: #3F51B5;
+        }
+        
+        .clothing-tip .tip-category {
+            background-color: rgba(63, 81, 181, 0.2);
+            color: #303F9F;
+        }
+        
+        .image-container {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+        
+        .image-container img {
+            width: 100%;
+            height: auto;
+            transition: transform 0.5s ease;
+        }
+        
+        .image-container:hover img {
+            transform: scale(1.03);
+        }
+        
+        .tip-steps {
+            background-color: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .tip-steps li {
+            margin-bottom: 10px;
+        }
+        
+        .tip-benefits {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed rgba(0, 0, 0, 0.1);
+        }
+        
+        .tip-benefits div {
+            margin-bottom: 5px;
+        }
+
+        .nav-section {
+            background-color: rgba(236, 239, 241, 0.8);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        .nav-link {
+            color: #2E7D32;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: #1B5E20;
+            transform: translateY(-2px);
+        }
+        
+        .nav-link i {
+            margin-right: 5px;
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 15px;
+            border-radius: 20px;
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #2E7D32;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .back-button:hover {
+            background-color: rgba(76, 175, 80, 0.3);
+            transform: translateX(-3px);
+            color: #2E7D32;
+        }
+        
+        .back-button i {
+            margin-right: 5px;
+        }
+
+        .footer {
+            margin-top: 50px;
+            padding: 20px 0;
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        /* Dark mode styles */
+        body.dark-mode .card {
+            background-color: var(--card-bg-dark);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        
+        body.dark-mode .card-body {
+            background: var(--card-gradient-dark);
+        }
+        
+        body.dark-mode .card-title {
+            color: #4CAF50;
+            border-bottom-color: #444;
+        }
+        
+        body.dark-mode .tip-card {
+            background-color: rgba(50, 55, 60, 0.8);
+            color: #e9ecef;
+        }
+        
+        body.dark-mode .tip-icon {
+            background-color: rgba(33, 37, 41, 0.8);
+        }
+        
+        body.dark-mode .tip-category {
+            background-color: rgba(76, 175, 80, 0.3);
+            color: #A5D6A7;
+        }
+        
+        body.dark-mode .kitchen-tip .tip-category {
+            background-color: rgba(255, 152, 0, 0.3);
+            color: #FFB74D;
+        }
+        
+        body.dark-mode .bathroom-tip .tip-category {
+            background-color: rgba(3, 169, 244, 0.3);
+            color: #4FC3F7;
+        }
+        
+        body.dark-mode .office-tip .tip-category {
+            background-color: rgba(156, 39, 176, 0.3);
+            color: #CE93D8;
+        }
+        
+        body.dark-mode .garden-tip .tip-category {
+            background-color: rgba(139, 195, 74, 0.3);
+            color: #AED581;
+        }
+        
+        body.dark-mode .clothing-tip .tip-category {
+            background-color: rgba(63, 81, 181, 0.3);
+            color: #9FA8DA;
+        }
+        
+        body.dark-mode .tip-steps {
+            background-color: rgba(70, 75, 80, 0.5);
+        }
+        
+        body.dark-mode .tip-benefits {
+            border-top-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        body.dark-mode .nav-section {
+            background-color: rgba(50, 55, 60, 0.8);
+        }
+        
+        body.dark-mode .nav-link {
+            color: #81C784;
+        }
+        
+        body.dark-mode .nav-link:hover {
+            color: #A5D6A7;
+        }
+        
+        body.dark-mode .back-button {
+            background-color: rgba(76, 175, 80, 0.3);
+            color: #81C784;
+        }
+        
+        body.dark-mode .back-button:hover {
+            background-color: rgba(76, 175, 80, 0.4);
+            color: #A5D6A7;
+        }
+        
+        body.dark-mode .footer {
+            color: #adb5bd;
+        }
+        
+        body.dark-mode .main-title {
+            color: #81c784;
+        }
+        
+        body.dark-mode .main-title::after {
+            background: linear-gradient(90deg, #4CAF50, rgba(76, 175, 80, 0.2));
+        }
+    </style>
+</head>
+<body>
+    <button id="modeToggle" class="mode-toggle" aria-label="Toggle dark mode">
+        <i class="bi bi-sun-fill"></i>
+    </button>
+    
+    <div class="container mt-5">
+        <div class="nav-section">
+            <a href="/{{ base_url }}" class="back-button">
+                <i class="bi bi-arrow-left"></i> Back to Classifier
+            </a>
+        </div>
+        
+        <div class="page-header">
+            <h1 class="main-title">Innovative Ways to Minimize Waste</h1>
+            <p class="lead text-center">Practical tips for reducing waste in your everyday life</p>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-8 offset-lg-2">
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Why Minimize Waste?</h5>
+                        <p>The average person generates about 4.5 pounds of waste each day. By adopting innovative waste minimization practices, we can significantly reduce our environmental footprint and help conserve natural resources for future generations.</p>
+                        <p>The tips below focus on practical, creative ways to reduce waste across different areas of your life.</p>
+                    </div>
+                </div>
+                
+                <!-- Kitchen Tips -->
+                <div class="tip-card kitchen-tip">
+                    <div class="tip-header">
+                        <div class="tip-icon">
+                            <i class="bi bi-cup-hot"></i>
+                        </div>
+                        <div>
+                            <span class="tip-category">Kitchen</span>
+                            <h3 class="mb-0">DIY Vegetable Stock from Scraps</h3>
+                        </div>
+                    </div>
+                    
+                    <p>Don't throw away vegetable scraps! Save them to make flavorful homemade stock that reduces food waste and plastic packaging from store-bought versions.</p>
+                    
+                    <div class="image-container">
+                        <img src="https://images.unsplash.com/photo-1525183995014-bd94c0750cd5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Vegetable scraps in a bowl">
+                    </div>
+                    
+                    <div class="tip-steps">
+                        <h5>How to Do It:</h5>
+                        <ol>
+                            <li>Keep a container in your freezer for vegetable scraps (onion ends, carrot peels, celery leaves, etc.)</li>
+                            <li>When the container is full, add scraps to a large pot with water and seasonings</li>
+                            <li>Simmer for 45-60 minutes, then strain</li>
+                            <li>Use immediately or freeze in ice cube trays for future recipes</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="tip-benefits">
+                        <h5>Benefits:</h5>
+                        <div><i class="bi bi-check-circle-fill text-success me-2"></i> Reduces food waste by using scraps that would be thrown away</div>
+                        <div><i class="bi bi-check-circle-fill text-success me-2"></i> Eliminates packaging waste from store-bought stock</div>
+                        <div><i class="bi bi-check-circle-fill text-success me-2"></i> Creates flavorful, preservative-free stock for cooking</div>
+                    </div>
+                </div>
+                
+                <!-- Bathroom Tips -->
+                <div class="tip-card bathroom-tip">
+                    <div class="tip-header">
+                        <div class="tip-icon">
+                            <i class="bi bi-droplet"></i>
+                        </div>
+                        <div>
+                            <span class="tip-category">Bathroom</span>
+                            <h3 class="mb-0">DIY Solid Toiletries</h3>
+                        </div>
+                    </div>
+                    
+                    <p>Switch to homemade solid shampoo, conditioner, and soap bars to eliminate plastic bottles from your bathroom routine.</p>
+                    
+                    <div class="image-container">
+                        <img src="https://images.unsplash.com/photo-1584305574647-ac4a7de7e740?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Handmade soap bars">
+                    </div>
+                    
+                    <div class="tip-steps">
+                        <h5>How to Do It:</h5>
+                        <ol>
+                            <li>Find simple recipes for solid shampoo and conditioner bars online</li>
+                            <li>Use ingredients like coconut oil, shea butter, and essential oils</li>
+                            <li>Pour into silicone molds and allow to harden</li>
+                            <li>Store in a dry soap dish between uses</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="tip-benefits">
+                        <h5>Benefits:</h5>
+                        <div><i class="bi bi-check-circle-fill text-success me-2"></i> Eliminates plastic bottles from your bathroom</div>
+                        <div><i class="bi bi-check-circle-fill text-success me-2"></i> Reduces exposure to synthetic chemicals</div>
+                        <div><i class="bi bi-check-circle-fill text-success me-2"></i> Often lasts longer than liquid alternatives</div>
+                    </div>
+                </div>
+                
+                <!-- Office Tips -->
+                <div class="tip-card office-tip">
+                    <div class="tip-header">
+                        <div class="tip-icon">
+                            <i class="bi bi-pencil"></i>
+                        </div>
+                        <div>
+                            <span class="tip-category">Office</span>
+                            <h3 class="mb-0">Reusable Notepad System</h3>
+                        </div>
+                    </div>
+                    
+                    <p>Create a reusable note-taking system using dry-erase markers and photo frames to eliminate paper waste.</p>
+                    
+                    <div class="image-container">
+                        <img src="https://images.unsplash.com/photo-1588075592405-d07f751be001?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Reusable note system">
+                    </div>
+                    
+                    <div class="tip-steps">
+                        <h5>How to Do It:</h5>
+                        <ol>
+                            <li>Get several inexpensive photo frames in your preferred sizes</li>
+                            <li>Insert plain white paper, decorative paper, or grid patterns</li>
+                            <li>Use dry-erase markers to write notes, lists, or schedules</li>
+                            <li>Wipe clean when information is no longer needed</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="tip-benefits">
+                        <h5>Benefits:</h5>
+                        <div><i class="bi bi-check-circle-fill text-success me-2"></i> Eliminates single-use paper waste from notepads</div>
+                        <div><i class="bi bi-check-circle-fill text-success me-2"></i> Creates an easily updateable system for changing information</div>
+                        <div><i class="bi bi-check-circle-fill text-success me-2"></i> Can be customized with different backgrounds for different purposes</div>
+                    </div>
+                </div>
+                
+                <!-- Garden Tips -->
+                <div class="tip-card garden-tip">
+                    <div class="tip-header">
+                        <div class="tip-icon">
+                            <i class="bi bi-flower1"></i>
+                        </div>
+                        <div>
+                            <span class="tip-category">Garden</span>
+                            <h3 class="mb-0">Seed Starting in Eggshells</h3>
+                        </div>
+                    </div>
+                    
+                    <p>Use eggshells as biodegradable seed starters to give your plants a calcium boost and reduce plastic waste.</p>
+                    
+                    <div class="image-container">
+                        <img src="https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Seedlings in eggshells">
+                    </div>
+                    
+                    <div class="tip-steps">
+                        <h5>How to Do It:</h5>
+                        <ol>
+                            <li>Save and clean eggshells (rinse and let dry)</li>
+                            <li>Poke a small drainage hole in the bottom</li>
+                            <li>Fill with seed starting soil and plant seeds</li>
+                            <li>When seedlings are ready to transplant, crush the bottom slightly and plant the entire eggshell</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="tip-benefits">
+                        <h5>Benefits:</h5>
+                        <div><i class="bi bi-check-circle-fill text-success me-2"></i> Repurposes food waste into garden supplies</div>
+                        <div><i class="bi bi-check-circle-fill text-success me-2"></i> Eggshells provide calcium to growing plants</div>
+                        <div><i class="bi bi-check-circle-fill text-success me-2"></i> Eliminates need for plastic seed starting trays</div>
+                    </div>
+                </div>
+                
+                <!-- Clothing Tips -->
+                <div class="tip-card clothing-tip">
+                    <div class="tip-header">
+                        <div class="tip-icon">
+                            <i class="bi bi-handbag"></i>
+                        </div>
+                        <div>
+                            <span class="tip-category">Clothing</span>
+                            <h3 class="mb-0">T-Shirt Tote Bags</h3>
+                        </div>
+                    </div>
+                    
+                    <p>Transform old t-shirts into no-sew reusable shopping bags to extend the life of textiles and reduce plastic bag usage.</p>
+                    
+                    <div class="image-container">
+                        <img src="https://images.unsplash.com/photo-1542992015-3a5048f6b236?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="T-shirt tote bag">
+                    </div>
+                    
+                    <div class="tip-steps">
+                        <h5>How to Do It:</h5>
+                        <ol>
+                            <li>Start with a clean t-shirt you no longer wear</li>
+                            <li>Cut off the sleeves along the seam</li>
+                            <li>Cut a deeper, wider neck opening</li>
+                            <li>Cut 1-inch wide, 3-inch deep fringe along the bottom</li>
+                            <li>Tie each pair of fringe strips together with double knots</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="tip-benefits">
+                        <h5>Benefits:</h5>
+                        <div><i class="bi bi-check-circle-fill text-success me-2"></i> Gives new life to unwearable or outgrown clothing</div>
+                        <div><i class="bi bi-check-circle-fill text-success me-2"></i> Creates durable, washable shopping bags</div>
+                        <div><i class="bi bi-check-circle-fill text-success me-2"></i> Reduces demand for plastic shopping bags</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2023 Eco Waste Classifier | <a href="/{{ base_url }}" class="text-decoration-none">Back to Classifier</a></p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const modeToggle = document.getElementById('modeToggle');
+            
+            // Check for saved mode preference
+            const savedMode = localStorage.getItem('darkMode');
+            if (savedMode === 'enabled') {
+                document.body.classList.add('dark-mode');
+                modeToggle.innerHTML = '<i class="bi bi-moon-fill"></i>';
+            }
+            
+            // Toggle dark mode on button click
+            modeToggle.addEventListener('click', function() {
+                if (document.body.classList.contains('dark-mode')) {
+                    // Switch to light mode
+                    document.body.classList.remove('dark-mode');
+                    modeToggle.innerHTML = '<i class="bi bi-sun-fill"></i>';
+                    localStorage.setItem('darkMode', 'disabled');
+                } else {
+                    // Switch to dark mode
+                    document.body.classList.add('dark-mode');
+                    modeToggle.innerHTML = '<i class="bi bi-moon-fill"></i>';
+                    localStorage.setItem('darkMode', 'enabled');
+                }
+            });
+        });
+    </script>
+</body>
+</html> 

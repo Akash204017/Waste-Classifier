@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Waste Classifier</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --background-light: rgba(255, 255, 255, 0.85);
+            --text-light: #333;
+            --card-bg-light: rgba(255, 255, 255, 0.93);
+            --card-gradient-light: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.7) 100%);
+            
+            --background-dark: rgba(33, 37, 41, 0.95);
+            --text-dark: #f8f9fa;
+            --card-bg-dark: rgba(52, 58, 64, 0.93);
+            --card-gradient-dark: linear-gradient(135deg, rgba(52,58,64,0.95) 0%, rgba(52,58,64,0.7) 100%);
+        }
+
+        body {
+            background-color: #f8f9fa;
+            background-image: url('https://images.unsplash.com/photo-1472214103451-9374bd1c798e?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--background-light);
+            z-index: -1;
+            transition: background-color 0.3s ease;
+        }
+
+        body.dark-mode {
+            color: var(--text-dark);
+        }
+        
+        body.dark-mode::before {
+            background-color: var(--background-dark);
+        }
+        
+        .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .mode-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+        
+        .mode-toggle:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        body.dark-mode .mode-toggle {
+            background-color: rgba(52, 58, 64, 0.9);
+            color: #f8f9fa;
+        }
+
+        .card {
+            border-radius: 15px;
+            overflow: hidden;
+            border: none;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            background-color: var(--card-bg-light);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            transition: background-color 0.3s ease;
+        }
+        
+        .card-body {
+            padding: 1.75rem;
+            background: var(--card-gradient-light);
+            transition: background 0.3s ease;
+        }
+
+        body.dark-mode .card {
+            background-color: var(--card-bg-dark);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        
+        body.dark-mode .card-body {
+            background: var(--card-gradient-dark);
+        }
+        
+        body.dark-mode .card-title {
+            color: #4CAF50;
+            border-bottom-color: #444;
+        }
+
+        body.dark-mode .text-muted {
+            color: #adb5bd !important;
+        }
+
+        body.dark-mode .prediction-category,
+        body.dark-mode .prediction-label {
+            color: #4CAF50;
+        }
+
+        body.dark-mode .classification-card,
+        body.dark-mode .recycling-steps-section,
+        body.dark-mode .environmental-impact-section,
+        body.dark-mode .weight-estimator,
+        body.dark-mode .conservation-impact-section {
+            background-color: rgba(52, 58, 64, 0.8);
+        }
+
+        body.dark-mode .top-prediction {
+            background-color: rgba(43, 51, 43, 0.95);
+        }
+
+        body.dark-mode .prediction-item {
+            background-color: rgba(52, 58, 64, 0.7);
+        }
+
+        body.dark-mode .confidence-meter {
+            background-color: rgba(70, 70, 70, 0.7);
+        }
+        
+        body.dark-mode .form-control {
+            background-color: rgba(70, 70, 70, 0.7);
+            border-color: #444;
+            color: var(--text-dark);
+        }
+        
+        body.dark-mode .form-control:focus {
+            background-color: rgba(70, 70, 70, 0.9);
+            color: var(--text-dark);
+        }
+
+        .main-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #2E7D32;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .main-title::after {
+            content: "";
+            display: block;
+            width: 80%;
+            height: 4px;
+            background: linear-gradient(90deg, #4CAF50, rgba(76, 175, 80, 0.2));
+            margin: 8px auto 0;
+            border-radius: 2px;
+        }
+        
+        .page-header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+        
+        .result-card {
+            display: none;
+            margin-top: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            border: none;
+            background-color: rgba(255, 255, 255, 0.95);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .upload-area {
+            border: 2px dashed #4CAF50;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            margin: 20px 0;
+            border-radius: 15px;
+            background-color: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upload-area::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.07;
+            z-index: -1;
+        }
+        
+        .upload-area:hover {
+            border-color: #2E7D32;
+            background-color: rgba(255, 255, 255, 0.95);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: #4CAF50;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        .confidence-badge {
+            font-size: 14px;
+            padding: 5px 10px;
+            margin-left: 10px;
+            border-radius: 30px;
+        }
+        
+        .predictions-list {
+            margin-bottom: 20px;
+        }
+        
+        .prediction-item {
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            background-color: rgba(248, 249, 250, 0.7);
+            border-left: 5px solid #198754;
+            transition: transform 0.2s ease;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+        }
+        
+        .prediction-item:hover {
+            transform: translateX(5px);
+        }
+        
+        .classification-card {
+            background-color: rgba(237, 247, 237, 0.85);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-left: 4px solid #4CAF50;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        .classification-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .classification-icon {
+            font-size: 2rem;
+            color: #4CAF50;
+            margin-right: 15px;
+        }
+        
+        .confidence-meter {
+            height: 8px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .confidence-level {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .top-prediction {
+            background-color: rgba(240, 255, 244, 0.95);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 5px solid #2E7D32;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        }
+        
+        .prediction-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .prediction-category {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2E7D32;
+        }
+        
+        .alternate-predictions {
+            margin-top: 15px;
+        }
+        
+        .prediction-label {
+            font-weight: 500;
+            display: block;
+            margin-bottom: 5px;
+            color: #2E7D32;
+        }
+        
+        .card {
+            border-radius: 15px;
+            overflow: hidden;
+            border: none;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            background-color: rgba(255, 255, 255, 0.93);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        .card-body {
+            padding: 1.75rem;
+            background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.7) 100%);
+        }
+        
+        .card-title {
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 15px;
+            font-weight: 600;
+            color: #2E7D32;
+        }
+        
+        #imagePreview {
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.07);
+            margin-top: 20px;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        #previewImg {
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            max-height: 350px;
+            margin: 0 auto;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+        
+        #previewImg:hover {
+            transform: scale(1.02);
+        }
+        
+        .info-section {
+            background-color: rgba(232, 245, 233, 0.8);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border-left: 4px solid #4CAF50;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        .recycling-steps-section {
+            background-color: rgba(225, 245, 254, 0.8); /* Light blue */
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border-left: 4px solid #03A9F4; /* Blue */
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        .environmental-impact-section {
+            background-color: rgba(255, 243, 224, 0.8); /* Light amber */
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border-left: 4px solid #FF9800; /* Amber */
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        .conservation-metric {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            background-color: rgba(232, 245, 233, 0.8);
+            border-left: 4px solid #4caf50;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease;
+        }
+        
+        .conservation-metric:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+        }
+        
+        .metric-value {
+            font-weight: bold;
+            color: #2e7d32;
+            font-size: 1.1rem;
+        }
+        
+        .weight-estimator {
+            background-color: rgba(237, 231, 246, 0.85); /* Light purple */
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-left: 4px solid #673AB7; /* Purple */
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        .conservation-impact-section {
+            background-color: rgba(224, 242, 241, 0.85); /* Light teal */
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-left: 4px solid #009688; /* Teal */
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        .weight-option {
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 8px;
+            transition: background-color 0.2s ease;
+        }
+        
+        .weight-option:hover {
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+        
+        /* Eco slogan styles */
+        .eco-slogan-container {
+            position: relative;
+            overflow: hidden;
+            margin: 20px 0 30px;
+            height: 70px;
+            background: linear-gradient(90deg, rgba(240,255,240,0) 0%, rgba(240,255,240,0.9) 15%, rgba(240,255,240,0.9) 85%, rgba(240,255,240,0) 100%);
+            border-radius: 35px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border: 1px solid rgba(76, 175, 80, 0.2);
+        }
+        
+        .eco-slogan {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 500;
+            padding: 18px;
+            color: #2E7D32;
+            top: 0;
+            opacity: 0;
+            transition: opacity 1s ease-in-out, transform 1s ease-in-out;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        }
+        
+        .eco-slogan.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .eco-slogan.inactive {
+            opacity: 0;
+            transform: translateY(60px);
+        }
+        
+        .eco-slogan i {
+            margin-right: 10px;
+            font-size: 22px;
+            vertical-align: middle;
+        }
+        
+        .slogan-leaf {
+            position: absolute;
+            font-size: 24px;
+            color: #4caf50;
+            opacity: 0.2;
+            animation: falling 15s linear infinite;
+            z-index: 0;
+        }
+        
+        @keyframes falling {
+            0% {
+                transform: translateY(-50px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.3;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(400px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .btn-success {
+            background-color: #2E7D32;
+            border-color: #2E7D32;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-success:hover {
+            background-color: #216129;
+            border-color: #216129;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+        }
+        
+        .btn-primary {
+            background-color: #1976D2;
+            border-color: #1976D2;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: #1565C0;
+            border-color: #1565C0;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+        }
+        
+        .btn-outline-success {
+            color: #2E7D32;
+            border-color: #2E7D32;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-success:hover {
+            background-color: #2E7D32;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        body.dark-mode .conservation-metric {
+            background-color: rgba(50, 55, 60, 0.8);
+            border-left: 4px solid #4caf50;
+            color: #e9ecef;
+        }
+        
+        body.dark-mode .conservation-metric:hover {
+            background-color: rgba(55, 60, 65, 0.85);
+        }
+        
+        body.dark-mode .conservation-metric .metric-value {
+            color: #81c784;
+            font-weight: bold;
+        }
+        
+        body.dark-mode .conservation-metric .text-muted {
+            color: #adb5bd !important;
+        }
+        
+        body.dark-mode .conservation-impact-section {
+            border-left-color: #009688;
+        }
+        
+        body.dark-mode .recycling-steps-section {
+            border-left-color: #03A9F4;
+        }
+        
+        body.dark-mode .environmental-impact-section {
+            border-left-color: #FF9800;
+        }
+        
+        body.dark-mode .weight-estimator {
+            border-left-color: #673AB7;
+        }
+        
+        body.dark-mode ol, 
+        body.dark-mode ul {
+            color: #e9ecef;
+        }
+        
+        body.dark-mode .btn-success {
+            background-color: #2E7D32;
+            border-color: #1b5e20;
+        }
+        
+        body.dark-mode .btn-success:hover {
+            background-color: #388e3c;
+        }
+        
+        body.dark-mode .btn-outline-success {
+            color: #81c784;
+            border-color: #2E7D32;
+        }
+        
+        body.dark-mode .btn-outline-success:hover {
+            background-color: #2E7D32;
+            color: #fff;
+        }
+        
+        body.dark-mode .btn-primary {
+            background-color: #1565C0;
+            border-color: #0d47a1;
+        }
+        
+        body.dark-mode .btn-primary:hover {
+            background-color: #1976D2;
+        }
+        
+        body.dark-mode .upload-area {
+            background-color: rgba(50, 55, 60, 0.8);
+            border-color: #4CAF50;
+        }
+        
+        body.dark-mode .upload-area:hover {
+            background-color: rgba(55, 60, 65, 0.9);
+            border-color: #81c784;
+        }
+        
+        body.dark-mode .upload-icon {
+            color: #81c784;
+        }
+        
+        body.dark-mode #imagePreview {
+            background-color: rgba(50, 55, 60, 0.9);
+        }
+        
+        body.dark-mode .eco-slogan-container {
+            background: linear-gradient(90deg, rgba(50,55,60,0) 0%, rgba(50,55,60,0.9) 15%, rgba(50,55,60,0.9) 85%, rgba(50,55,60,0) 100%);
+            border-color: rgba(76, 175, 80, 0.4);
+        }
+        
+        body.dark-mode .eco-slogan {
+            color: #81c784;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        
+        body.dark-mode .slogan-leaf {
+            opacity: 0.3;
+        }
+        
+        body.dark-mode .main-title {
+            color: #81c784;
+        }
+        
+        body.dark-mode .main-title::after {
+            background: linear-gradient(90deg, #4CAF50, rgba(76, 175, 80, 0.2));
+        }
+    </style>
+</head>
+<body>
+    <button id="modeToggle" class="mode-toggle" aria-label="Toggle dark mode">
+        <i class="bi bi-sun-fill"></i>
+    </button>
+    
+    <div class="container mt-5">
+        <div class="nav-section">
+            <a href="/{{ base_url }}/minimize" class="nav-link">
+                <i class="bi bi-recycle"></i> Waste Minimization Tips
+            </a>
+        </div>
+        
+        <div class="page-header">
+            <h1 class="main-title">Eco Waste Classifier</h1>
+        </div>
+        
+        <div class="eco-slogan-container">
+            <div class="eco-slogan active" id="slogan1">
+                <i class="bi bi-tree"></i> Small actions × Lots of people = Big change
+            </div>
+            <div class="eco-slogan" id="slogan2">
+                <i class="bi bi-recycle"></i> There is no Planet B - Recycle today!
+            </div>
+            <div class="eco-slogan" id="slogan3">
+                <i class="bi bi-droplet"></i> Be part of the solution, not the pollution
+            </div>
+            <div class="eco-slogan" id="slogan4">
+                <i class="bi bi-globe"></i> Every time you recycle, the Earth smiles a little
+            </div>
+            <div class="eco-slogan" id="slogan5">
+                <i class="bi bi-heart"></i> Love the planet you're on
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-body">
+                <h4 class="card-title">Upload Waste Image</h4>
+                <p class="text-muted">Upload an image of waste material to classify it and get recycling guidelines.</p>
+                
+                <div class="upload-area" id="uploadArea">
+                    <i class="bi bi-cloud-arrow-up upload-icon"></i>
+                    <p class="text-muted mb-0">Click to select or drag and drop an image</p>
+                    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                </div>
+                
+                <div id="imagePreview" class="text-center mt-3" style="display: none;">
+                    <img id="previewImg" class="img-fluid" style="max-height: 300px;" />
+                </div>
+                
+                <div class="text-center mt-4">
+                    <button id="classifyBtn" class="btn btn-success btn-lg px-4 py-2" style="display: none;">
+                        <i class="bi bi-search me-2"></i>Classify Waste
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading">
+            <div class="spinner-border text-success" role="status" style="width: 3rem; height: 3rem;">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3 fw-bold">Analyzing image...</p>
+        </div>
+
+        <div class="result-card card">
+            <div class="card-body">
+                <h5 class="card-title">Classification Results</h5>
+                
+                <div class="classification-card">
+                    <div class="classification-header">
+                        <div class="classification-icon">
+                            <i class="bi bi-search-heart"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1 fw-bold">Waste Classification Analysis</h6>
+                            <p class="text-muted mb-0 small">Results based on machine learning analysis</p>
+                        </div>
+                    </div>
+                    
+                    <div id="classificationResults"></div>
+                </div>
+                
+                <div class="weight-estimator" id="weightEstimator" style="display: none;">
+                    <h6 class="mb-3 fw-bold">Estimate Item Weight</h6>
+                    <p class="text-muted">Select the specific type to get an accurate weight estimate:</p>
+                    <div id="weightOptions" class="mb-3"></div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="customWeight" class="form-label">Or enter custom weight (kg):</label>
+                            <input type="number" class="form-control" id="customWeight" step="0.01" min="0.001" max="10">
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <button id="calculateBtn" class="btn btn-primary">
+                                <i class="bi bi-calculator me-2"></i>Calculate Impact
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="conservationImpact" class="conservation-impact-section mb-4" style="display: none;">
+                    <h6 class="mb-3 fw-bold">Conservation Impact</h6>
+                    <div id="conservationMetrics"></div>
+                    <div class="text-end mt-3">
+                        <button id="saveResultsBtn" class="btn btn-outline-success">
+                            <i class="bi bi-download"></i> Save Results to Downloads
+                        </button>
+                        <button id="downloadFullReportBtn" class="btn btn-success ms-2">
+                            <i class="bi bi-file-earmark-pdf"></i> Download Complete Report
+                        </button>
+                    </div>
+                    <div id="saveStatus" class="mt-2 text-success" style="display: none;"></div>
+                </div>
+                
+                <div class="recycling-steps-section">
+                    <h6 class="mb-3 fw-bold">Recycling Steps:</h6>
+                    <ol id="recyclingSteps" class="ps-4"></ol>
+                </div>
+                
+                <div class="environmental-impact-section mt-3">
+                    <h6 class="mb-3 fw-bold">Environmental Impact:</h6>
+                    <ul id="environmentalImpact" class="ps-4"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get base URL from template or default
+            const baseUrl = '{{ base_url }}' || 'eco-waste-classifier';
+            
+            // Get elements from the page
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+            const loading = document.querySelector('.loading');
+            const resultCard = document.querySelector('.result-card');
+            const classifyBtn = document.getElementById('classifyBtn');
+            const imagePreview = document.getElementById('imagePreview');
+            const previewImg = document.getElementById('previewImg');
+            const weightEstimator = document.getElementById('weightEstimator');
+            const weightOptions = document.getElementById('weightOptions');
+            const customWeight = document.getElementById('customWeight');
+            const calculateBtn = document.getElementById('calculateBtn');
+            const conservationImpact = document.getElementById('conservationImpact');
+            const conservationMetrics = document.getElementById('conservationMetrics');
+            const saveResultsBtn = document.getElementById('saveResultsBtn');
+            const saveStatus = document.getElementById('saveStatus');
+            const downloadFullReportBtn = document.getElementById('downloadFullReportBtn');
+            const modeToggle = document.getElementById('modeToggle');
+            
+            let selectedFile = null;
+            let classificationResults = null;
+            let currentCalcResults = null;
+            let selectedItemType = 'default';
+            
+            // Set up eco-friendly slogans
+            setupSlogans();
+            createFallingLeaves();
+            setupDarkModeToggle();
+
+            // Debug: Display available categories
+            fetch(`/${baseUrl}/categories`)
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Available categories:', data.categories);
+                })
+                .catch(error => {
+                    console.error('Error fetching categories:', error);
+                });
+
+            // Event listeners
+            uploadArea.addEventListener('click', () => fileInput.click());
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = '#198754';
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.style.borderColor = '#ccc';
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = '#ccc';
+                const file = e.dataTransfer.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    selectedFile = file;
+                    displayPreview(file);
+                }
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    selectedFile = file;
+                    displayPreview(file);
+                }
+            });
+            
+            classifyBtn.addEventListener('click', () => {
+                if (selectedFile) {
+                    classifyImage(selectedFile);
+                }
+            });
+            
+            calculateBtn.addEventListener('click', calculateConservationImpact);
+            
+            saveResultsBtn.addEventListener('click', saveResultsToDownloads);
+            downloadFullReportBtn.addEventListener('click', downloadFullReport);
+            
+            function displayPreview(file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewImg.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                    classifyBtn.style.display = 'inline-block';
+                };
+                reader.readAsDataURL(file);
+            }
+
+            function classifyImage(file) {
+                const formData = new FormData();
+                formData.append('image', file);
+
+                loading.style.display = 'block';
+                resultCard.style.display = 'none';
+                weightEstimator.style.display = 'none';
+                conservationImpact.style.display = 'none';
+
+                fetch(`/${baseUrl}/classify`, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Classification results:', data); // Debug
+                    classificationResults = data;
+                    loading.style.display = 'none';
+                    resultCard.style.display = 'block';
+
+                    const classificationResultsDiv = document.getElementById('classificationResults');
+                    classificationResultsDiv.innerHTML = '';
+                    
+                    if (data.predictions && Array.isArray(data.predictions)) {
+                        // Add top prediction with special styling
+                        const topPrediction = data.predictions[0];
+                        const confidencePercent = (topPrediction.confidence * 100).toFixed(1);
+                        let confidenceClass = 'bg-danger';
+                        if (confidencePercent > 90) confidenceClass = 'bg-success';
+                        else if (confidencePercent > 70) confidenceClass = 'bg-warning';
+                        else if (confidencePercent > 50) confidenceClass = 'bg-info';
+                        
+                        const topPredDiv = document.createElement('div');
+                        topPredDiv.className = 'top-prediction';
+                        topPredDiv.innerHTML = `
+                            <div class="prediction-details">
+                                <div>
+                                    <span class="prediction-label">Primary Classification:</span>
+                                    <span class="prediction-category">${topPrediction.type.charAt(0).toUpperCase() + topPrediction.type.slice(1)}</span>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge ${confidenceClass} confidence-badge">${confidencePercent}%</span>
+                                </div>
+                            </div>
+                            <div class="confidence-meter">
+                                <div class="confidence-level ${confidenceClass}" style="width: ${confidencePercent}%"></div>
+                            </div>
+                            <p class="mt-2 mb-0 text-muted">Waste type identified with ${confidencePercent}% confidence</p>
+                        `;
+                        classificationResultsDiv.appendChild(topPredDiv);
+                        
+                        // Only show alternate predictions if there are more than one
+                        if (data.predictions.length > 1) {
+                            const altPredDiv = document.createElement('div');
+                            altPredDiv.className = 'alternate-predictions';
+                            altPredDiv.innerHTML = `<span class="prediction-label">Alternative Classifications:</span>`;
+                            
+                            // Create container for alternative predictions
+                            const altPredsList = document.createElement('div');
+                            
+                            // Add alternate predictions
+                            for (let i = 1; i < data.predictions.length; i++) {
+                                const prediction = data.predictions[i];
+                                const altConfidence = (prediction.confidence * 100).toFixed(1);
+                                let altBadgeClass = 'bg-danger';
+                                if (altConfidence > 90) altBadgeClass = 'bg-success';
+                                else if (altConfidence > 70) altBadgeClass = 'bg-warning text-dark';
+                                else if (altConfidence > 50) altBadgeClass = 'bg-info text-dark';
+                                
+                                const div = document.createElement('div');
+                                div.className = 'prediction-item';
+                                div.innerHTML = `
+                                    <div class="prediction-details">
+                                        <div>
+                                            <strong>${prediction.type.charAt(0).toUpperCase() + prediction.type.slice(1)}</strong>
+                                        </div>
+                                        <div>
+                                            <span class="badge ${altBadgeClass} confidence-badge">${altConfidence}%</span>
+                                        </div>
+                                    </div>
+                                    <div class="confidence-meter">
+                                        <div class="confidence-level ${altBadgeClass}" style="width: ${altConfidence}%"></div>
+                                    </div>
+                                `;
+                                altPredsList.appendChild(div);
+                            }
+                            
+                            altPredDiv.appendChild(altPredsList);
+                            classificationResultsDiv.appendChild(altPredDiv);
+                        }
+                        
+                        // Set up weight estimator for the top prediction
+                        setupWeightEstimator(data.predictions[0].type, data.conservation_metrics);
+                    } else if (data.waste_type) {
+                        // Handle old model format
+                        const div = document.createElement('div');
+                        div.className = 'top-prediction';
+                        const confidencePercent = (data.confidence * 100).toFixed(1);
+                        let confidenceClass = confidencePercent > 80 ? 'bg-success' : 'bg-warning';
+                        div.innerHTML = `
+                            <div class="prediction-details">
+                                <div>
+                                    <span class="prediction-label">Classification:</span>
+                                    <span class="prediction-category">${data.waste_type.charAt(0).toUpperCase() + data.waste_type.slice(1)}</span>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge ${confidenceClass} confidence-badge">${confidencePercent}%</span>
+                                </div>
+                            </div>
+                            <div class="confidence-meter">
+                                <div class="confidence-level ${confidenceClass}" style="width: ${confidencePercent}%"></div>
+                            </div>
+                            <p class="mt-2 mb-0 text-muted">Waste type identified with ${confidencePercent}% confidence</p>
+                        `;
+                        classificationResultsDiv.appendChild(div);
+                        
+                        // Set up weight estimator
+                        setupWeightEstimator(data.waste_type, data.conservation_metrics);
+                    }
+
+                    const stepsList = document.getElementById('recyclingSteps');
+                    stepsList.innerHTML = '';
+                    if (data.recycling_steps && Array.isArray(data.recycling_steps)) {
+                        data.recycling_steps.forEach(step => {
+                            const li = document.createElement('li');
+                            li.textContent = step;
+                            stepsList.appendChild(li);
+                        });
+                    }
+
+                    const impactList = document.getElementById('environmentalImpact');
+                    impactList.innerHTML = '';
+                    if (data.environmental_impact) {
+                        for (const [key, value] of Object.entries(data.environmental_impact)) {
+                            const li = document.createElement('li');
+                            li.textContent = `${key.replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase())}: ${value}`;
+                            impactList.appendChild(li);
+                        }
+                    }
+                })
+                .catch(error => {
+                    loading.style.display = 'none';
+                    alert('Error processing image: ' + error);
+                });
+            }
+            
+            function setupWeightEstimator(wasteType, conservationMetrics) {
+                weightEstimator.style.display = 'block';
+                weightOptions.innerHTML = '';
+                
+                if (conservationMetrics && conservationMetrics.avg_weight) {
+                    const weights = conservationMetrics.avg_weight;
+                    
+                    // Create radio buttons for weight options
+                    for (const [option, weight] of Object.entries(weights)) {
+                        if (option === 'default') continue; // Skip the default option from the radio list
+                        
+                        const div = document.createElement('div');
+                        div.className = 'form-check weight-option';
+                        div.innerHTML = `
+                            <input class="form-check-input" type="radio" name="weightOption" id="weight_${option}" 
+                                value="${weight}" data-option="${option}">
+                            <label class="form-check-label" for="weight_${option}">
+                                ${option.replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase())} (approx. ${weight} kg)
+                            </label>
+                        `;
+                        weightOptions.appendChild(div);
+                        
+                        // Auto-calculate when a radio is selected
+                        div.querySelector('input').addEventListener('change', function() {
+                            customWeight.value = this.value;
+                            selectedItemType = this.dataset.option;
+                            calculateConservationImpact();
+                        });
+                    }
+                    
+                    // Set default weight in the custom input
+                    customWeight.value = weights.default || 0.1;
+                }
+            }
+            
+            function calculateConservationImpact() {
+                if (!classificationResults || !classificationResults.conservation_metrics) {
+                    alert('No classification results available. Please classify an image first.');
+                    return;
+                }
+                
+                const metrics = classificationResults.conservation_metrics;
+                const weight = parseFloat(customWeight.value) || 0;
+                
+                if (weight <= 0) {
+                    alert('Please enter a valid weight greater than zero.');
+                    return;
+                }
+                
+                conservationImpact.style.display = 'block';
+                conservationMetrics.innerHTML = '';
+                saveStatus.style.display = 'none';
+                
+                // Store results for saving
+                currentCalcResults = {
+                    waste_type: classificationResults.predictions[0].type,
+                    item_type: selectedItemType,
+                    weight: weight
+                };
+                
+                // Calculate and display energy savings
+                if (metrics.energy_per_kg && metrics.energy_per_kg !== 'Unknown') {
+                    const energyValue = parseFloat(metrics.energy_per_kg) * weight;
+                    currentCalcResults.energy_saved = energyValue.toFixed(2);
+                    
+                    const div = document.createElement('div');
+                    div.className = 'conservation-metric';
+                    div.innerHTML = `
+                        <p><strong>Energy Saved:</strong> <span class="metric-value">${energyValue.toFixed(2)} kWh</span></p>
+                        <p class="text-muted small">Equivalent to powering a laptop for ${(energyValue * 10).toFixed(1)} hours</p>
+                    `;
+                    conservationMetrics.appendChild(div);
+                }
+                
+                // Calculate and display water savings
+                if (metrics.water_per_kg && metrics.water_per_kg !== 'Unknown') {
+                    const waterValue = parseFloat(metrics.water_per_kg) * weight;
+                    currentCalcResults.water_saved = waterValue.toFixed(2);
+                    
+                    const div = document.createElement('div');
+                    div.className = 'conservation-metric';
+                    div.innerHTML = `
+                        <p><strong>Water Saved:</strong> <span class="metric-value">${waterValue.toFixed(2)} liters</span></p>
+                        <p class="text-muted small">Equivalent to ${(waterValue / 150).toFixed(1)} showers</p>
+                    `;
+                    conservationMetrics.appendChild(div);
+                }
+                
+                // Calculate and display CO2 reduction
+                if (metrics.co2_per_kg && metrics.co2_per_kg !== 'Unknown') {
+                    const co2Value = parseFloat(metrics.co2_per_kg) * weight;
+                    currentCalcResults.co2_reduced = co2Value.toFixed(2);
+                    
+                    const div = document.createElement('div');
+                    div.className = 'conservation-metric';
+                    div.innerHTML = `
+                        <p><strong>CO₂ Emissions Reduced:</strong> <span class="metric-value">${co2Value.toFixed(2)} kg</span></p>
+                        <p class="text-muted small">Equivalent to driving a car for ${(co2Value * 4).toFixed(1)} km</p>
+                    `;
+                    conservationMetrics.appendChild(div);
+                }
+                
+                if (conservationMetrics.children.length === 0) {
+                    conservationMetrics.innerHTML = '<p>No conservation metrics available for this waste type.</p>';
+                }
+            }
+            
+            function saveResultsToDownloads() {
+                if (!currentCalcResults) {
+                    alert('Please calculate conservation impact first.');
+                    return;
+                }
+                
+                saveResultsBtn.disabled = true;
+                saveResultsBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...';
+                
+                fetch(`/${baseUrl}/save-results`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(currentCalcResults)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        saveStatus.innerHTML = `<i class="bi bi-check-circle"></i> Results saved to Downloads folder!`;
+                        saveStatus.style.display = 'block';
+                    } else {
+                        alert('Error saving results: ' + (data.error || 'Unknown error'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error saving results:', error);
+                    alert('Error saving results: ' + error);
+                })
+                .finally(() => {
+                    saveResultsBtn.disabled = false;
+                    saveResultsBtn.innerHTML = '<i class="bi bi-download"></i> Save Results to Downloads';
+                });
+            }
+            
+            function downloadFullReport() {
+                if (!classificationResults || !currentCalcResults) {
+                    alert('Please classify an image and calculate conservation impact first.');
+                    return;
+                }
+                
+                // Create HTML for the report
+                const reportContent = generateReportContent();
+                
+                // Create a Blob with the HTML content
+                const blob = new Blob([reportContent], { type: 'text/html' });
+                
+                // Create a temporary link element
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `waste_report_${new Date().toISOString().slice(0, 10)}.html`;
+                
+                // Add to document, click, and remove
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+            
+            function generateReportContent() {
+                // Get image as base64 data URL
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = document.getElementById('previewImg');
+                
+                // Set canvas dimensions to image dimensions
+                canvas.width = img.naturalWidth;
+                canvas.height = img.naturalHeight;
+                
+                // Draw image to canvas and get data URL
+                ctx.drawImage(img, 0, 0);
+                const imageDataUrl = canvas.toDataURL('image/jpeg');
+                
+                // Get predictions from classification results
+                const predictions = classificationResults.predictions || [];
+                const topPrediction = predictions.length > 0 ? predictions[0].type : 'Unknown';
+                
+                // Get recycling steps and environmental impact
+                const recyclingSteps = classificationResults.recycling_steps || [];
+                const environmentalImpact = classificationResults.environmental_impact || {};
+                
+                // Get conservation metrics from current calculation
+                const weight = currentCalcResults.weight || 0;
+                const energySaved = currentCalcResults.energy_saved || 0;
+                const waterSaved = currentCalcResults.water_saved || 0;
+                const co2Reduced = currentCalcResults.co2_reduced || 0;
+                
+                // Format date
+                const dateFormatted = new Date().toLocaleString();
+                
+                // Generate HTML content for the report
+                return `
+                <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>Waste Classification Report</title>
+                    <style>
+                        body {
+                            font-family: Arial, sans-serif;
+                            line-height: 1.6;
+                            color: #333;
+                            max-width: 800px;
+                            margin: 0 auto;
+                            padding: 20px;
+                        }
+                        .report-header {
+                            text-align: center;
+                            margin-bottom: 30px;
+                            padding-bottom: 20px;
+                            border-bottom: 2px solid #4CAF50;
+                        }
+                        .report-title {
+                            font-size: 28px;
+                            color: #2E7D32;
+                            margin-bottom: 10px;
+                        }
+                        .report-date {
+                            font-size: 14px;
+                            color: #666;
+                        }
+                        .report-section {
+                            margin-bottom: 30px;
+                            padding: 20px;
+                            background-color: #f9f9f9;
+                            border-radius: 10px;
+                            border-left: 4px solid #4CAF50;
+                        }
+                        .section-title {
+                            margin-top: 0;
+                            color: #2E7D32;
+                            font-size: 20px;
+                        }
+                        .image-container {
+                            text-align: center;
+                            margin-bottom: 30px;
+                        }
+                        .classified-image {
+                            max-width: 100%;
+                            max-height: 400px;
+                            border-radius: 8px;
+                            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+                        }
+                        .prediction-item {
+                            padding: 10px 15px;
+                            margin-bottom: 10px;
+                            background-color: #f0f0f0;
+                            border-radius: 6px;
+                        }
+                        .metrics-grid {
+                            display: grid;
+                            grid-template-columns: 1fr 1fr;
+                            gap: 15px;
+                        }
+                        .metric-card {
+                            background-color: #e8f5e9;
+                            padding: 15px;
+                            border-radius: 8px;
+                        }
+                        .metric-value {
+                            font-weight: bold;
+                            color: #2E7D32;
+                            font-size: 18px;
+                        }
+                        .footer {
+                            text-align: center;
+                            font-size: 14px;
+                            color: #666;
+                            margin-top: 40px;
+                            padding-top: 20px;
+                            border-top: 1px solid #eee;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="report-header">
+                        <h1 class="report-title">Waste Classification Report</h1>
+                        <div class="report-date">Generated on: ${dateFormatted}</div>
+                    </div>
+                    
+                    <div class="image-container">
+                        <img src="${imageDataUrl}" class="classified-image" alt="Classified waste image">
+                    </div>
+                    
+                    <div class="report-section">
+                        <h2 class="section-title">Classification Results</h2>
+                        ${predictions.map((pred, index) => `
+                            <div class="prediction-item">
+                                <strong>${index + 1}. ${pred.type}</strong>: ${(pred.confidence * 100).toFixed(1)}% confidence
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="report-section">
+                        <h2 class="section-title">Conservation Impact</h2>
+                        <p>Item Type: ${selectedItemType}, Weight: ${weight} kg</p>
+                        <div class="metrics-grid">
+                            <div class="metric-card">
+                                <h3>Energy Saved</h3>
+                                <div class="metric-value">${energySaved} kWh</div>
+                                <p>Equivalent to powering a laptop for ${(energySaved * 10).toFixed(1)} hours</p>
+                            </div>
+                            <div class="metric-card">
+                                <h3>Water Saved</h3>
+                                <div class="metric-value">${waterSaved} liters</div>
+                                <p>Equivalent to ${(waterSaved / 150).toFixed(1)} showers</p>
+                            </div>
+                            <div class="metric-card">
+                                <h3>CO₂ Emissions Reduced</h3>
+                                <div class="metric-value">${co2Reduced} kg</div>
+                                <p>Equivalent to driving a car for ${(co2Reduced * 4).toFixed(1)} km</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="report-section">
+                        <h2 class="section-title">Recycling Steps</h2>
+                        <ol>
+                            ${recyclingSteps.map(step => `<li>${step}</li>`).join('')}
+                        </ol>
+                    </div>
+                    
+                    <div class="report-section">
+                        <h2 class="section-title">Environmental Impact</h2>
+                        <ul>
+                            ${Object.entries(environmentalImpact).map(([key, value]) => `
+                                <li><strong>${key.replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase())}:</strong> ${value}</li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div class="footer">
+                        <p>Generated by Eco Waste Classifier</p>
+                        <p>Thank you for recycling and helping to protect our planet!</p>
+                    </div>
+                </body>
+                </html>
+                `;
+            }
+            
+            function setupSlogans() {
+                const slogans = document.querySelectorAll('.eco-slogan');
+                let currentIndex = 0;
+                
+                // Initially set all but first to inactive
+                slogans.forEach((slogan, index) => {
+                    if (index !== 0) {
+                        slogan.classList.remove('active');
+                        slogan.classList.add('inactive');
+                    }
+                });
+                
+                // Change slogan every 5 seconds
+                setInterval(() => {
+                    slogans[currentIndex].classList.remove('active');
+                    slogans[currentIndex].classList.add('inactive');
+                    
+                    currentIndex = (currentIndex + 1) % slogans.length;
+                    
+                    slogans[currentIndex].classList.remove('inactive');
+                    slogans[currentIndex].classList.add('active');
+                }, 5000);
+            }
+            
+            function createFallingLeaves() {
+                const container = document.querySelector('.container');
+                const leafIcons = ['🍃', '🌿', '🍂', '🌱', '☘️'];
+                
+                for (let i = 0; i < 10; i++) {
+                    const leaf = document.createElement('div');
+                    leaf.className = 'slogan-leaf';
+                    leaf.textContent = leafIcons[Math.floor(Math.random() * leafIcons.length)];
+                    
+                    // Randomize position, delay and duration
+                    const left = Math.random() * 100;
+                    const delay = Math.random() * 15;
+                    const duration = 10 + Math.random() * 10;
+                    
+                    leaf.style.left = `${left}%`;
+                    leaf.style.animationDelay = `${delay}s`;
+                    leaf.style.animationDuration = `${duration}s`;
+                    
+                    container.appendChild(leaf);
+                }
+            }
+
+            function setupDarkModeToggle() {
+                // Check for saved mode preference
+                const savedMode = localStorage.getItem('darkMode');
+                if (savedMode === 'enabled') {
+                    document.body.classList.add('dark-mode');
+                    modeToggle.innerHTML = '<i class="bi bi-moon-fill"></i>';
+                }
+                
+                // Toggle dark mode on button click
+                modeToggle.addEventListener('click', function() {
+                    if (document.body.classList.contains('dark-mode')) {
+                        // Switch to light mode
+                        document.body.classList.remove('dark-mode');
+                        modeToggle.innerHTML = '<i class="bi bi-sun-fill"></i>';
+                        localStorage.setItem('darkMode', 'disabled');
+                    } else {
+                        // Switch to dark mode
+                        document.body.classList.add('dark-mode');
+                        modeToggle.innerHTML = '<i class="bi bi-moon-fill"></i>';
+                        localStorage.setItem('darkMode', 'enabled');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html> 
